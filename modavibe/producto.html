@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Producto — MODAVIBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/producto.css">
+</head>
+<body>
+
+<nav id="navbar"></nav>
+
+<main class="product-page" id="productRoot">
+  <!-- render por JS -->
+</main>
+
+<section class="related">
+  <h2>También te puede gustar</h2>
+  <div class="related-track" id="relatedTrack"></div>
+</section>
+
+<!-- STICKY BAR -->
+<div class="sticky-bar" id="stickyBar">
+  <div class="sb-info">
+    <img id="sbImg" src="" alt="">
+    <div>
+      <div class="sb-name" id="sbName"></div>
+      <div class="sb-price" id="sbPrice"></div>
+    </div>
+  </div>
+  <button class="btn-primary" id="sbAdd"><span>Agregar al carrito</span></button>
+</div>
+
+<!-- MODAL GUÍA DE TALLAS -->
+<div class="modal-backdrop" id="sizeModal">
+  <div class="modal-box">
+    <button class="modal-close" data-close>×</button>
+    <h3>Guía de tallas</h3>
+    <table class="size-table">
+      <tr><th>Talla</th><th>EU</th><th>Pecho (cm)</th><th>Cintura (cm)</th></tr>
+      <tr><td>XS / 36</td><td>36</td><td>82-86</td><td>62-66</td></tr>
+      <tr><td>S / 38</td><td>38</td><td>86-90</td><td>66-70</td></tr>
+      <tr><td>M / 40</td><td>40</td><td>90-94</td><td>70-74</td></tr>
+      <tr><td>L / 42</td><td>42</td><td>94-98</td><td>74-78</td></tr>
+      <tr><td>XL / 44</td><td>44</td><td>98-104</td><td>78-84</td></tr>
+    </table>
+    <p style="margin-top:1rem;font-size:.82rem;color:rgba(26,18,8,.55)">Las medidas son aproximadas. Si estás entre dos tallas, te recomendamos elegir la mayor.</p>
+  </div>
+</div>
+
+<footer></footer>
+
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/ui.js"></script>
+<script>
+let P, sel = { color: null, size: null, qty: 1, img: 0 };
+
+function render() {
+  const id = UI.params.get('id') || 'MV-001';
+  P = Store.byId(id) || Store.all()[0];
+  sel.color = P.colores[0].nombre;
+  const root = document.getElementById('productRoot');
+  const sale = !!P.descuento;
+  const stars = '★'.repeat(Math.round(P.rating)) + '☆'.repeat(5 - Math.round(P.rating));
+
+  const badges = (sale ? `<span class="p-badge sale">−${P.descuento}%</span>` : '') +
+                 (P.nuevo ? `<span class="p-badge new">Nuevo</span>` : '');
+
+  root.innerHTML = `
+  <div class="product-main">
+    <div class="gallery">
+      <div class="thumbs" id="thumbs">
+        ${P.imagenes.map((src, i) => `<img class="thumb ${i===0?'on':''}" data-i="${i}" src="${src}" alt="">`).join('')}
+      </div>
+      <div>
+        <div class="gallery-main" id="galleryMain"><img id="mainImg" src="${P.imagenes[0]}" alt="${P.nombre}"></div>
+        <div class="gallery-dots" id="galleryDots">${P.imagenes.map((_,i)=>`<span class="${i===0?'on':''}"></span>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="p-info">
+      <nav class="breadcrumb">
+        <a href="index.html">Inicio</a> / <a href="tienda.html">Tienda</a> /
+        <a href="tienda.html?cat=${P.categoria}">${UI.cap(P.categoria)}</a> / <span>${P.nombre}</span>
+      </nav>
+      <div class="p-badges">${badges}</div>
+      <h1 class="p-title">${P.nombre}</h1>
+      <div class="p-rating"><span class="stars">${stars}</span> ${P.rating} <a href="#tabReviews" id="toReviews">Ver ${P.reseñas} reseñas</a></div>
+      <div class="p-price">
+        <span class="now">${formatDOP(P.precio)}</span>
+        ${sale ? `<span class="old">${formatDOP(P.precioAnterior)}</span><span class="off">−${P.descuento}%</span>` : ''}
+      </div>
+
+      <div class="opt-block">
+        <div class="opt-label">Color <span class="sel" id="selColor">${sel.color}</span></div>
+        <div class="colors-row" id="colorsRow">
+          ${P.colores.map((c,i)=>`<button class="color-opt ${i===0?'on':''}" data-color="${c.nombre}" style="background:${c.hex}" title="${c.nombre}"></button>`).join('')}
+        </div>
+      </div>
+
+      <div class="opt-block">
+        <div class="opt-label">Talla <span class="guide" id="openGuide">Guía de tallas</span></div>
+        <div class="sizes-row" id="sizesRow">
+          ${P.tallas.map(t=>`<button class="size-opt" data-size="${t}">${t}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="qty-row">
+        <div class="qty-ctrl">
+          <button id="qMinus">−</button><span id="qVal">1</span><button id="qPlus">+</button>
+        </div>
+        <span class="stock-note" id="stockNote"></span>
+      </div>
+
+      <div class="p-actions">
+        <button class="btn-primary" id="addBtn"><span>Agregar al carrito</span></button>
+        <button class="p-wish-btn ${Wishlist.has(P.id)?'active':''}" id="wishBtn">♡</button>
+      </div>
+      <button class="btn-light buy-now" id="buyNow"><span>Comprar ahora</span></button>
+
+      <div class="p-benefits">
+        ${P.envioGratis ? '<div class="p-benefit"><span class="ic">🚚</span> Envío gratis en este producto</div>' : '<div class="p-benefit"><span class="ic">🚚</span> Envío estándar RD$200 (gratis +RD$3,000)</div>'}
+        <div class="p-benefit"><span class="ic">🔄</span> Devoluciones gratuitas dentro de 30 días</div>
+        <div class="p-benefit"><span class="ic">🛡️</span> Garantía de calidad MODAVIBE</div>
+      </div>
+
+      <div class="p-share">Compartir:
+        <button data-share="ig" title="Instagram">📷</button>
+        <button data-share="wa" title="WhatsApp">💬</button>
+        <button data-share="link" title="Copiar enlace">🔗</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-tabs">
+    <div class="tab-heads">
+      <button class="tab-head on" data-tab="desc">Descripción</button>
+      <button class="tab-head" data-tab="feat">Características</button>
+      <button class="tab-head" data-tab="rev" id="tabReviews">Reseñas (${P.reseñas})</button>
+      <button class="tab-head" data-tab="ship">Envío y devoluciones</button>
+    </div>
+    <div class="tab-panel on" data-panel="desc"><p>${P.descripcion}</p></div>
+    <div class="tab-panel" data-panel="feat"><ul>${P.caracteristicas.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+    <div class="tab-panel" data-panel="rev">
+      ${Store.reviewsFor(P).map(r=>`
+        <div class="review">
+          <div class="av">${r.iniciales}</div>
+          <div style="flex:1">
+            <div class="meta"><span class="nm">${r.autor}</span><span class="dt">${r.fecha}</span></div>
+            <div class="st">${'★'.repeat(r.estrellas)}${'☆'.repeat(5-r.estrellas)}</div>
+            <p>${r.texto}</p>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="tab-panel" data-panel="ship">
+      <p>Realizamos envíos a todo el territorio dominicano. El envío estándar tarda de 3 a 5 días hábiles${P.envioGratis?' y es gratuito para este producto':''}. También ofrecemos envío Express en 24 horas por RD$450. Aceptamos devoluciones dentro de los 30 días posteriores a la compra, siempre que el producto conserve sus etiquetas y empaque original.</p>
+    </div>
+  </div>`;
+
+  bindGallery(); bindOptions(); bindTabs(); bindActions(); updateStock();
+  renderRelated();
+  // sticky bar data
+  document.getElementById('sbImg').src = P.imagenes[0];
+  document.getElementById('sbName').textContent = P.nombre;
+  document.getElementById('sbPrice').textContent = formatDOP(P.precio);
+}
+
+function colorStock(){ const c = P.colores.find(x=>x.nombre===sel.color); return c?c.stock:0; }
+
+function updateStock(){
+  const s = colorStock();
+  const note = document.getElementById('stockNote');
+  note.textContent = s<=0 ? 'Agotado en este color' : (s<5 ? `Últimas ${s} unidades disponibles` : '');
+  // deshabilitar add si sin stock
+  const addBtn = document.getElementById('addBtn');
+  addBtn.style.opacity = s<=0?'.5':'1';
+}
+
+function bindGallery(){
+  const main = document.getElementById('mainImg');
+  const gm = document.getElementById('galleryMain');
+  UI.qsa('.thumb').forEach(t=>t.addEventListener('click',()=>{
+    UI.qsa('.thumb').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    main.style.opacity='0';
+    setTimeout(()=>{ main.src=P.imagenes[+t.dataset.i]; main.style.opacity='1'; },150);
+    UI.qsa('#galleryDots span').forEach((d,i)=>d.classList.toggle('on',i==+t.dataset.i));
+  }));
+  // zoom desktop
+  gm.addEventListener('mousemove',e=>{
+    if(window.innerWidth<900) return;
+    const r=gm.getBoundingClientRect();
+    main.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;
+    gm.classList.add('zoom');
+  });
+  gm.addEventListener('mouseleave',()=>gm.classList.remove('zoom'));
+}
+
+function bindOptions(){
+  UI.qsa('.color-opt').forEach(b=>b.addEventListener('click',()=>{
+    UI.qsa('.color-opt').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); sel.color=b.dataset.color;
+    document.getElementById('selColor').textContent=sel.color;
+    sel.qty=1; document.getElementById('qVal').textContent='1';
+    updateStock();
+  }));
+  UI.qsa('.size-opt').forEach(b=>b.addEventListener('click',()=>{
+    UI.qsa('.size-opt').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); sel.size=b.dataset.size;
+  }));
+  document.getElementById('qMinus').addEventListener('click',()=>{ sel.qty=Math.max(1,sel.qty-1); document.getElementById('qVal').textContent=sel.qty; });
+  document.getElementById('qPlus').addEventListener('click',()=>{ sel.qty=Math.min(colorStock()||1,sel.qty+1); document.getElementById('qVal').textContent=sel.qty; });
+  document.getElementById('openGuide').addEventListener('click',()=>document.getElementById('sizeModal').classList.add('open'));
+  UI.qsa('[data-close]').forEach(b=>b.addEventListener('click',()=>document.getElementById('sizeModal').classList.remove('open')));
+  document.getElementById('sizeModal').addEventListener('click',e=>{ if(e.target.id==='sizeModal') e.currentTarget.classList.remove('open'); });
+}
+
+function bindTabs(){
+  UI.qsa('.tab-head').forEach(h=>h.addEventListener('click',()=>{
+    UI.qsa('.tab-head').forEach(x=>x.classList.remove('on'));
+    UI.qsa('.tab-panel').forEach(x=>x.classList.remove('on'));
+    h.classList.add('on');
+    document.querySelector(`[data-panel="${h.dataset.tab}"]`).classList.add('on');
+  }));
+  document.getElementById('toReviews')?.addEventListener('click',e=>{
+    e.preventDefault();
+    UI.qsa('.tab-head').forEach(x=>x.classList.remove('on'));
+    UI.qsa('.tab-panel').forEach(x=>x.classList.remove('on'));
+    document.querySelector('[data-tab="rev"]').classList.add('on');
+    document.querySelector('[data-panel="rev"]').classList.add('on');
+    document.querySelector('.p-tabs').scrollIntoView({behavior:'smooth'});
+  });
+}
+
+function tryAdd(){
+  if(colorStock()<=0){ UI.toast('Sin stock en este color','warn'); return false; }
+  if(!sel.size){ UI.toast('Selecciona una talla primero','warn'); return false; }
+  const r=Cart.addToCart(P.id,sel.size,sel.color,sel.qty);
+  if(!r.ok){ UI.toast(r.msg,'warn'); return false; }
+  return true;
+}
+
+function bindActions(){
+  document.getElementById('addBtn').addEventListener('click',tryAdd);
+  document.getElementById('buyNow').addEventListener('click',()=>{ if(tryAdd()) setTimeout(()=>location.href='carrito.html',300); });
+  document.getElementById('wishBtn').addEventListener('click',function(){ this.classList.toggle('active',Wishlist.toggle(P.id)); });
+  document.getElementById('sbAdd').addEventListener('click',tryAdd);
+  UI.qsa('[data-share]').forEach(b=>b.addEventListener('click',()=>{
+    const url=location.href;
+    if(b.dataset.share==='link'){ navigator.clipboard?.writeText(url); UI.toast('🔗 Enlace copiado','success'); }
+    else if(b.dataset.share==='wa'){ window.open('https://wa.me/?text='+encodeURIComponent(P.nombre+' '+url),'_blank'); }
+    else { UI.toast('Comparte en tus historias 📷','info'); }
+  }));
+
+  // sticky bar: aparece al pasar el botón principal
+  const addBtn=document.getElementById('addBtn'), bar=document.getElementById('stickyBar');
+  window.addEventListener('scroll',()=>{
+    const r=addBtn.getBoundingClientRect();
+    bar.classList.toggle('show', r.bottom<0);
+  },{passive:true});
+}
+
+function renderRelated(){
+  const track=document.getElementById('relatedTrack');
+  const rel=Store.related(P.id,4);
+  track.innerHTML=rel.map(p=>UI.productCardHTML(p)).join('');
+  UI.bindCardEvents(track);
+}
+
+UI.init({ active:'cat', onReady: ()=>{ render(); if(window.gsap) gsap.from('.product-main',{y:30,opacity:0,duration:.7,ease:'power3.out'}); } });
+</script>
+</body>
+</html>

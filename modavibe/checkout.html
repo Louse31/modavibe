@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pago — MODAVIBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/checkout.css">
+</head>
+<body>
+
+<nav id="navbar"></nav>
+
+<main class="checkout-page">
+  <nav class="breadcrumb"><a href="index.html">Inicio</a> / <a href="carrito.html">Carrito</a> / <span>Pago</span></nav>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    <div class="pstep active"><div class="circle">1</div><div class="lbl">Información</div></div>
+    <div class="pstep"><div class="circle">2</div><div class="lbl">Envío</div></div>
+    <div class="pstep"><div class="circle">3</div><div class="lbl">Pago</div></div>
+    <div class="pstep"><div class="circle">4</div><div class="lbl">Confirmación</div></div>
+  </div>
+
+  <div class="checkout-grid">
+    <div>
+      <!-- PASO 1 -->
+      <section class="step active" data-step="1">
+        <h2>Información de contacto</h2>
+        <div class="field"><label>Email</label><input id="coEmail" type="email" placeholder="tu@correo.com"><div class="err"></div></div>
+        <div class="field"><label>Nombre completo</label><input id="coNombre" placeholder="Juan Pérez"><div class="err"></div></div>
+        <div class="field"><label>Teléfono</label><input id="coTel" placeholder="809-555-1234"><div class="err"></div></div>
+        <label class="checkbox-row"><input type="checkbox" id="saveInfo">Guardar información para futuras compras</label>
+      </section>
+
+      <!-- PASO 2 -->
+      <section class="step" data-step="2">
+        <h2>Dirección de envío</h2>
+        <div class="field"><label>Dirección (línea 1)</label><input id="coDir" placeholder="Calle, número"><div class="err"></div></div>
+        <div class="field"><label>Dirección (línea 2 · opcional)</label><input id="coDir2" placeholder="Apto, referencia"></div>
+        <div class="row-2">
+          <div class="field"><label>Ciudad</label><select id="coCiudad"></select><div class="err"></div></div>
+          <div class="field"><label>Sector / Barrio</label><input id="coSector" placeholder="Ej: Naco"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Provincia</label><select id="coProvincia"></select><div class="err"></div></div>
+          <div class="field"><label>Código postal (opcional)</label><input id="coCP" placeholder="10101"></div>
+        </div>
+        <div class="field"><label>Instrucciones de entrega</label><textarea id="coInstr" maxlength="200" placeholder="Ej: Dejar con el conserje"></textarea><div class="char-count" id="instrCount">0/200</div></div>
+
+        <h2 style="margin-top:1.5rem">Método de envío</h2>
+        <label class="opt-card ship-opt on">
+          <input type="radio" name="envio" value="estandar" checked>
+          <div class="oc-body"><div class="oc-title">Envío estándar</div><div class="oc-sub">3-5 días hábiles · gratis en compras +RD$3,000</div></div>
+          <div class="oc-price">RD$200</div>
+        </label>
+        <label class="opt-card ship-opt">
+          <input type="radio" name="envio" value="express">
+          <div class="oc-body"><div class="oc-title">Envío Express</div><div class="oc-sub">Entrega en 24 horas</div></div>
+          <div class="oc-price">RD$450</div>
+        </label>
+        <label class="opt-card ship-opt">
+          <input type="radio" name="envio" value="pickup">
+          <div class="oc-body"><div class="oc-title">Recogida en tienda</div><div class="oc-sub">Av. Winston Churchill, Santo Domingo</div></div>
+          <div class="oc-price">Gratis</div>
+        </label>
+      </section>
+
+      <!-- PASO 3 -->
+      <section class="step" data-step="3">
+        <h2>Método de pago</h2>
+        <label class="opt-card pay-opt on">
+          <input type="radio" name="pago" value="tarjeta" checked>
+          <div class="oc-body"><div class="oc-title">Tarjeta de crédito / débito</div><div class="oc-sub">Visa, Mastercard, Amex</div></div>
+        </label>
+        <div class="pay-detail open" data-pay="tarjeta">
+          <div class="card-brand" id="cardBrand"></div>
+          <div class="field"><label>Número de tarjeta</label><input id="cardNum" inputmode="numeric" placeholder="0000 0000 0000 0000"><div class="err"></div></div>
+          <div class="field"><label>Nombre en la tarjeta</label><input id="cardName" placeholder="JUAN PEREZ"><div class="err"></div></div>
+          <div class="row-2">
+            <div class="field"><label>Vencimiento</label><input id="cardExp" placeholder="MM/AA"><div class="err"></div></div>
+            <div class="field"><label>CVV</label><input id="cardCvv" type="password" inputmode="numeric" placeholder="123"><div class="err"></div></div>
+          </div>
+        </div>
+
+        <label class="opt-card pay-opt">
+          <input type="radio" name="pago" value="transferencia">
+          <div class="oc-body"><div class="oc-title">Transferencia bancaria</div><div class="oc-sub">Banreservas / Popular</div></div>
+        </label>
+        <div class="pay-detail" data-pay="transferencia">
+          <div class="bank-info">
+            <b>Banco Popular Dominicano</b><br>
+            Cuenta corriente: <b>790-12345-6</b><br>
+            Beneficiario: <b>MODAVIBE SRL</b><br>
+            RNC: <b>1-30-12345-6</b><br>
+            Envía el comprobante a pagos@modavibe.do
+          </div>
+        </div>
+
+        <label class="opt-card pay-opt" id="codOpt">
+          <input type="radio" name="pago" value="contra">
+          <div class="oc-body"><div class="oc-title">Pago contra entrega</div><div class="oc-sub">Disponible solo en Santo Domingo</div></div>
+        </label>
+        <div class="pay-detail" data-pay="contra">
+          <div class="bank-info">Pagarás en efectivo al recibir tu pedido. Ten el monto exacto disponible para agilizar la entrega.</div>
+        </div>
+
+        <label class="opt-card pay-opt">
+          <input type="radio" name="pago" value="paypal">
+          <div class="oc-body"><div class="oc-title">PayPal</div><div class="oc-sub">Paga con tu cuenta PayPal</div></div>
+        </label>
+        <div class="pay-detail" data-pay="paypal">
+          <button class="paypal-btn" type="button" onclick="UI.toast('Redirigiendo a PayPal… (demo)','info')">PayPal</button>
+        </div>
+      </section>
+
+      <!-- NAV -->
+      <div class="step-nav">
+        <button class="btn-back" id="btnBack" style="visibility:hidden">← Anterior</button>
+        <button class="btn-next" id="btnNext">Siguiente</button>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <aside class="co-summary" id="coSummary"></aside>
+  </div>
+</main>
+
+<!-- PAY LOADER -->
+<div class="pay-loader" id="payLoader">
+  <div class="pay-spinner"></div>
+  <p>Procesando tu pago de forma segura…</p>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/checkout.js"></script>
+<script>
+  UI.init({ active: '', noFooter: true, onReady: () => initCheckout() });
+</script>
+</body>
+</html>

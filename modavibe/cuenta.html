@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi cuenta — MODAVIBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/nav.css">
+<style>
+.account-page{max-width:1100px;margin:0 auto;padding:calc(var(--nav-h) + 2rem) 3rem 5rem}
+.account-page h1{font-family:'Anton',sans-serif;font-size:clamp(2rem,5vw,3rem);margin-bottom:.4rem}
+.acc-sub{color:rgba(26,18,8,.55);margin-bottom:2.5rem}
+
+/* auth */
+.auth-wrap{max-width:420px;margin:2rem auto;background:var(--warm);border-radius:1rem;padding:2.5rem}
+.auth-tabs{display:flex;gap:1.5rem;margin-bottom:1.8rem;border-bottom:1px solid rgba(26,18,8,.12)}
+.auth-tab{background:none;border:none;font-size:.9rem;letter-spacing:.08em;text-transform:uppercase;padding:0 0 .8rem;cursor:none;color:rgba(26,18,8,.5);position:relative;font-weight:500}
+.auth-tab.on{color:var(--dark)}
+.auth-tab.on::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--gold)}
+.auth-field{margin-bottom:1.1rem}
+.auth-field label{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(26,18,8,.6);margin-bottom:.45rem}
+.auth-field input{width:100%;padding:.8rem 1rem;border:1px solid rgba(26,18,8,.22);background:var(--cream);font-family:inherit;font-size:.92rem;outline:none;border-radius:.4rem}
+.auth-field input:focus{border-color:var(--gold)}
+
+/* dashboard */
+.acc-layout{display:grid;grid-template-columns:230px 1fr;gap:2.5rem;align-items:start}
+.acc-nav{display:flex;flex-direction:column;gap:.4rem;position:sticky;top:calc(var(--nav-h) + 1.5rem)}
+.acc-nav button{text-align:left;background:none;border:none;padding:.85rem 1rem;border-radius:.5rem;cursor:none;font-size:.9rem;color:rgba(26,18,8,.7);transition:.2s;font-family:inherit}
+.acc-nav button.on{background:var(--dark);color:var(--cream)}
+.acc-nav .logout{margin-top:1rem;color:var(--rust);font-size:.82rem}
+.acc-tab{display:none}
+.acc-tab.on{display:block}
+.acc-tab h2{font-family:'Anton',sans-serif;font-size:1.5rem;margin-bottom:1.5rem}
+
+.order-card{border:1px solid rgba(26,18,8,.12);border-radius:.8rem;padding:1.3rem;margin-bottom:1rem}
+.order-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid rgba(26,18,8,.1)}
+.order-head .num{font-weight:600}
+.order-head .date{font-size:.8rem;color:rgba(26,18,8,.5)}
+.status{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .7rem;border-radius:100px;font-weight:600}
+.status.procesando{background:#FCE9C8;color:#8a5a00}
+.status.camino{background:#CDE3F5;color:#1a5a8a}
+.status.entregado{background:#D6F0DC;color:#2e7d32}
+.order-items{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:.8rem}
+.order-items img{width:46px;height:58px;object-fit:cover;border-radius:.3rem}
+.order-foot{display:flex;justify-content:space-between;font-size:.9rem}
+.order-foot b{font-family:'Anton',sans-serif;font-size:1.05rem}
+
+.empty-tab{text-align:center;padding:3rem 1rem;color:rgba(26,18,8,.5)}
+.wish-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.info-form{max-width:480px}
+.tallas-grid{display:flex;flex-direction:column;gap:1rem;max-width:480px}
+.talla-row{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.1rem;background:var(--warm);border-radius:.6rem}
+.talla-row select{padding:.5rem .8rem;border:1px solid rgba(26,18,8,.22);border-radius:.4rem;background:var(--cream);font-family:inherit;cursor:none}
+
+@media(max-width:900px){
+  .account-page{padding:calc(var(--nav-h) + 1.5rem) 1.25rem 4rem}
+  .acc-layout{grid-template-columns:1fr}
+  .acc-nav{flex-direction:row;overflow-x:auto;position:static}
+  .acc-nav button{white-space:nowrap}
+  .wish-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){.wish-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav id="navbar"></nav>
+
+<main class="account-page" id="accRoot"></main>
+
+<footer></footer>
+
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/ui.js"></script>
+<script>
+function getUser(){ return JSON.parse(localStorage.getItem('modavibe_user')||'null'); }
+function setUser(u){ localStorage.setItem('modavibe_user',JSON.stringify(u)); }
+
+function render(){
+  const u = getUser();
+  if(!u){ renderAuth(); } else { renderDashboard(u); }
+}
+
+/* ---------- AUTH ---------- */
+function renderAuth(){
+  document.getElementById('accRoot').innerHTML = `
+    <h1>Mi cuenta</h1>
+    <p class="acc-sub">Inicia sesión o crea tu cuenta para gestionar tus pedidos.</p>
+    <div class="auth-wrap">
+      <div class="auth-tabs">
+        <button class="auth-tab on" data-auth="login">Iniciar sesión</button>
+        <button class="auth-tab" data-auth="register">Registrarse</button>
+      </div>
+      <div id="authForm"></div>
+    </div>`;
+  let mode='login';
+  const renderForm=()=>{
+    document.getElementById('authForm').innerHTML = `
+      ${mode==='register'?`<div class="auth-field"><label>Nombre completo</label><input id="auNombre" placeholder="Juan Pérez"></div>`:''}
+      <div class="auth-field"><label>Email</label><input id="auEmail" type="email" placeholder="tu@correo.com"></div>
+      <div class="auth-field"><label>Contraseña</label><input id="auPass" type="password" placeholder="••••••••"></div>
+      ${mode==='register'?`<div class="auth-field"><label>Teléfono</label><input id="auTel" placeholder="809-555-1234"></div>`:''}
+      <button class="btn-primary" id="auSubmit" style="width:100%"><span>${mode==='login'?'Entrar':'Crear cuenta'}</span></button>`;
+    document.getElementById('auSubmit').addEventListener('click',()=>{
+      const email=document.getElementById('auEmail').value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ UI.toast('Ingresa un correo válido','warn'); return; }
+      const u={ email, nombre: document.getElementById('auNombre')?.value || email.split('@')[0], telefono: document.getElementById('auTel')?.value || '' };
+      setUser(u);
+      UI.toast(mode==='login'?'✓ Sesión iniciada':'✓ Cuenta creada','success');
+      render();
+    });
+  };
+  renderForm();
+  UI.qsa('.auth-tab').forEach(t=>t.addEventListener('click',()=>{
+    UI.qsa('.auth-tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
+    mode=t.dataset.auth; renderForm();
+  }));
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard(u){
+  document.getElementById('accRoot').innerHTML = `
+    <h1>Hola, ${u.nombre.split(' ')[0]}</h1>
+    <p class="acc-sub">${u.email}</p>
+    <div class="acc-layout">
+      <nav class="acc-nav">
+        <button class="on" data-tab="pedidos">Mis pedidos</button>
+        <button data-tab="wishlist">Favoritos</button>
+        <button data-tab="info">Mi información</button>
+        <button data-tab="tallas">Mis tallas</button>
+        <button class="logout" id="logout">Cerrar sesión</button>
+      </nav>
+      <div>
+        <div class="acc-tab on" data-panel="pedidos">${ordersHTML()}</div>
+        <div class="acc-tab" data-panel="wishlist">${wishHTML()}</div>
+        <div class="acc-tab" data-panel="info">${infoHTML(u)}</div>
+        <div class="acc-tab" data-panel="tallas">${tallasHTML()}</div>
+      </div>
+    </div>`;
+
+  UI.qsa('.acc-nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+    UI.qsa('.acc-nav button[data-tab]').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    UI.qsa('.acc-tab').forEach(p=>p.classList.toggle('on',p.dataset.panel===b.dataset.tab));
+  }));
+  document.getElementById('logout').addEventListener('click',()=>{
+    localStorage.removeItem('modavibe_user'); UI.toast('Sesión cerrada','info'); render();
+  });
+
+  bindWish(); bindInfo(u); bindTallas();
+}
+
+/* pedidos */
+function ordersHTML(){
+  const orders = JSON.parse(localStorage.getItem('modavibe_orders')||'[]');
+  if(!orders.length) return `<h2>Mis pedidos</h2><div class="empty-tab">Aún no tienes pedidos.<br><br><a class="btn-primary" href="tienda.html"><span>Explorar tienda</span></a></div>`;
+  const estados=['procesando','camino','entregado'];
+  const estadoLbl={procesando:'Procesando',camino:'En camino',entregado:'Entregado'};
+  return `<h2>Mis pedidos</h2>` + orders.map((o,idx)=>{
+    const est = estados[Math.min(idx,2)]; // simular progreso por antigüedad
+    return `
+    <div class="order-card">
+      <div class="order-head">
+        <div><div class="num">${o.numero}</div><div class="date">${new Date(o.fecha).toLocaleDateString('es-DO',{day:'numeric',month:'long',year:'numeric'})}</div></div>
+        <span class="status ${est}">${estadoLbl[est]}</span>
+      </div>
+      <div class="order-items">${o.items.map(it=>`<img src="${it.imagen}" alt="" title="${it.nombre}">`).join('')}</div>
+      <div class="order-foot"><span>${o.items.reduce((s,i)=>s+i.cantidad,0)} artículo(s)</span><b>${formatDOP(o.total)}</b></div>
+    </div>`;
+  }).join('');
+}
+
+/* wishlist */
+function wishHTML(){
+  const ids = Wishlist.get();
+  if(!ids.length) return `<h2>Favoritos</h2><div class="empty-tab">No tienes productos en favoritos.<br>Toca el ♡ en cualquier producto para guardarlo aquí.</div>`;
+  const prods = ids.map(id=>Store.byId(id)).filter(Boolean);
+  return `<h2>Favoritos</h2><div class="wish-grid">${prods.map(p=>UI.productCardHTML(p)).join('')}</div>`;
+}
+function bindWish(){
+  const grid=document.querySelector('[data-panel="wishlist"] .wish-grid');
+  if(grid) UI.bindCardEvents(grid);
+  document.addEventListener('wishlist:updated',()=>{
+    const panel=document.querySelector('[data-panel="wishlist"]');
+    if(panel){ panel.innerHTML=wishHTML(); const g=panel.querySelector('.wish-grid'); if(g) UI.bindCardEvents(g); }
+  });
+}
+
+/* info */
+function infoHTML(u){
+  return `<h2>Mi información</h2>
+  <div class="info-form">
+    <div class="auth-field"><label>Nombre completo</label><input id="inNombre" value="${u.nombre||''}"></div>
+    <div class="auth-field"><label>Email</label><input id="inEmail" value="${u.email||''}"></div>
+    <div class="auth-field"><label>Teléfono</label><input id="inTel" value="${u.telefono||''}"></div>
+    <div class="auth-field"><label>Dirección</label><input id="inDir" value="${u.direccion||''}"></div>
+    <button class="btn-primary" id="saveInfo" style="width:100%"><span>Guardar cambios</span></button>
+  </div>`;
+}
+function bindInfo(u){
+  document.getElementById('saveInfo')?.addEventListener('click',()=>{
+    u.nombre=document.getElementById('inNombre').value;
+    u.email=document.getElementById('inEmail').value;
+    u.telefono=document.getElementById('inTel').value;
+    u.direccion=document.getElementById('inDir').value;
+    setUser(u); UI.toast('✓ Información actualizada','success');
+  });
+}
+
+/* tallas */
+function tallasHTML(){
+  const saved = JSON.parse(localStorage.getItem('modavibe_tallas')||'{}');
+  const calzado=['36','37','38','39','40','41','42','43'];
+  const ropa=['XS','S','M','L','XL'];
+  const rows=[
+    {cat:'Tenis',key:'tenis',opts:calzado},
+    {cat:'Zapatos',key:'zapatos',opts:calzado},
+    {cat:'Vestidos',key:'vestidos',opts:ropa},
+    {cat:'Chaquetas',key:'chaquetas',opts:ropa},
+    {cat:'Sport',key:'sport',opts:ropa},
+  ];
+  return `<h2>Mis tallas</h2>
+  <p class="acc-sub" style="margin-bottom:1.5rem">Guarda tu talla preferida por categoría para agilizar tus compras.</p>
+  <div class="tallas-grid">
+    ${rows.map(r=>`
+      <div class="talla-row"><span>${r.cat}</span>
+        <select data-talla="${r.key}">
+          <option value="">—</option>
+          ${r.opts.map(o=>`<option ${saved[r.key]===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>`).join('')}
+  </div>`;
+}
+function bindTallas(){
+  UI.qsa('[data-talla]').forEach(sel=>sel.addEventListener('change',()=>{
+    const saved=JSON.parse(localStorage.getItem('modavibe_tallas')||'{}');
+    saved[sel.dataset.talla]=sel.value;
+    localStorage.setItem('modavibe_tallas',JSON.stringify(saved));
+    UI.toast('Talla guardada','success');
+  }));
+}
+
+UI.init({ active:'', onReady: render });
+</script>
+</body>
+</html>

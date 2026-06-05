@@ -1,0 +1,90 @@
+/* ============================================================
+   MODAVIBE — checkout.css
+   ============================================================ */
+.checkout-page{padding:calc(var(--nav-h) + 1.5rem) 3rem 5rem;max-width:1150px;margin:0 auto}
+.checkout-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:3rem;align-items:start}
+
+/* ---------- PROGRESS ---------- */
+.progress-bar{display:flex;justify-content:space-between;margin-bottom:3rem;position:relative;max-width:560px}
+.progress-bar::before{content:'';position:absolute;top:18px;left:8%;right:8%;height:2px;background:rgba(26,18,8,.15);z-index:0}
+.progress-fill{position:absolute;top:18px;left:8%;height:2px;background:var(--gold);z-index:1;transition:width .4s}
+.pstep{display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative;z-index:2;flex:1}
+.pstep .circle{width:38px;height:38px;border-radius:50%;background:var(--cream);border:2px solid rgba(26,18,8,.2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.9rem;color:rgba(26,18,8,.5);transition:.3s}
+.pstep.active .circle{background:var(--dark);border-color:var(--dark);color:var(--cream)}
+.pstep.done .circle{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.pstep .lbl{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(26,18,8,.5)}
+.pstep.active .lbl{color:var(--dark);font-weight:600}
+
+/* ---------- STEPS ---------- */
+.step{display:none}
+.step.active{display:block;animation:stepIn .4s ease}
+@keyframes stepIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.step h2{font-family:'Anton',sans-serif;font-size:1.6rem;margin-bottom:1.5rem}
+
+.field{margin-bottom:1.2rem}
+.field label{display:block;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(26,18,8,.6);margin-bottom:.5rem}
+.field input,.field select,.field textarea{
+  width:100%;padding:.85rem 1rem;border:1px solid rgba(26,18,8,.22);background:var(--cream);
+  font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--dark);outline:none;border-radius:.4rem;transition:border .2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.field input.invalid,.field select.invalid{border-color:var(--rust)}
+.field textarea{resize:vertical;min-height:80px}
+.field .err{color:var(--rust);font-size:.78rem;margin-top:.35rem;display:none}
+.field.has-error .err{display:block}
+.char-count{font-size:.72rem;color:rgba(26,18,8,.4);text-align:right;margin-top:.3rem}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.checkbox-row{display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:rgba(26,18,8,.75);cursor:none;margin-top:.5rem}
+.checkbox-row input{width:16px;height:16px;accent-color:var(--gold)}
+
+/* ---------- shipping / payment options ---------- */
+.opt-card{border:1px solid rgba(26,18,8,.2);border-radius:.6rem;padding:1rem 1.2rem;margin-bottom:.8rem;cursor:none;display:flex;align-items:center;gap:1rem;transition:.2s}
+.opt-card:hover{border-color:rgba(26,18,8,.4)}
+.opt-card.on{border-color:var(--gold);background:rgba(201,151,58,.06)}
+.opt-card input{accent-color:var(--gold);width:18px;height:18px}
+.opt-card .oc-body{flex:1}
+.opt-card .oc-title{font-weight:600;font-size:.92rem}
+.opt-card .oc-sub{font-size:.8rem;color:rgba(26,18,8,.55)}
+.opt-card .oc-price{font-family:'Anton',sans-serif;font-size:1rem}
+.opt-card.disabled{opacity:.45;pointer-events:none}
+
+.pay-detail{border:1px solid rgba(26,18,8,.15);border-radius:.6rem;padding:1.3rem;margin-top:.4rem;margin-bottom:1rem;background:var(--warm);display:none}
+.pay-detail.open{display:block}
+.card-brand{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600;height:1rem;margin-bottom:.3rem}
+.bank-info{font-size:.88rem;line-height:1.9;color:rgba(26,18,8,.8)}
+.bank-info b{color:var(--dark)}
+.paypal-btn{background:#ffc439;color:#003087;border:none;padding:.9rem;width:100%;border-radius:.4rem;font-weight:700;font-size:1rem;cursor:none;font-style:italic}
+
+.step-nav{display:flex;justify-content:space-between;margin-top:2rem;gap:1rem}
+.step-nav .btn-back{background:none;border:1px solid rgba(26,18,8,.3);color:var(--dark);padding:.9rem 1.8rem;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;cursor:none}
+.step-nav .btn-next{background:var(--dark);color:var(--cream);border:none;padding:.9rem 2.2rem;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;cursor:none;margin-left:auto;transition:opacity .2s}
+.step-nav .btn-next:disabled{opacity:.4}
+
+/* ---------- SUMMARY ---------- */
+.co-summary{background:var(--dark);color:var(--cream);border-radius:1.2rem;padding:1.8rem;position:sticky;top:calc(var(--nav-h) + 1.5rem)}
+.co-summary h3{font-family:'Anton',sans-serif;font-size:1.3rem;margin-bottom:1.3rem}
+.co-item{display:flex;gap:.8rem;padding:.7rem 0;border-bottom:1px solid rgba(245,239,224,.1)}
+.co-item img{width:48px;height:60px;object-fit:cover;border-radius:.3rem}
+.co-item .ci-n{font-size:.82rem;font-weight:500;line-height:1.2}
+.co-item .ci-s{font-size:.74rem;color:rgba(245,239,224,.5);margin-top:.2rem}
+.co-item .ci-p{font-family:'Anton',sans-serif;font-size:.92rem;margin-left:auto;white-space:nowrap}
+.co-row{display:flex;justify-content:space-between;font-size:.86rem;padding:.4rem 0;color:rgba(245,239,224,.8)}
+.co-row.discount{color:#7ED99A}
+.co-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(245,239,224,.15)}
+.co-total .l{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,239,224,.6)}
+.co-total .v{font-family:'Anton',sans-serif;font-size:1.7rem}
+
+/* ---------- LOADER overlay ---------- */
+.pay-loader{position:fixed;inset:0;background:rgba(26,18,8,.92);z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.5rem}
+.pay-loader.open{display:flex}
+.pay-spinner{width:54px;height:54px;border:3px solid rgba(245,239,224,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pay-loader p{color:var(--cream);letter-spacing:.1em;font-size:.9rem}
+
+@media(max-width:900px){
+  .checkout-page{padding:calc(var(--nav-h) + 1rem) 1.25rem 4rem}
+  .checkout-grid{grid-template-columns:1fr;gap:2rem}
+  .co-summary{position:static;order:-1}
+  .row-2,.row-3{grid-template-columns:1fr}
+}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¡Pedido confirmado! — MODAVIBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/nav.css">
+<style>
+.confirm-page{max-width:720px;margin:0 auto;padding:calc(var(--nav-h) + 3rem) 1.5rem 5rem;text-align:center}
+.check-wrap{width:110px;height:110px;margin:0 auto 2rem}
+.check-svg{width:110px;height:110px}
+.check-circle{stroke:var(--ok);stroke-width:3;fill:none;stroke-dasharray:289;stroke-dashoffset:289;animation:drawCircle .8s ease forwards}
+.check-mark{stroke:var(--ok);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:drawMark .4s .7s ease forwards}
+@keyframes drawCircle{to{stroke-dashoffset:0}}
+@keyframes drawMark{to{stroke-dashoffset:0}}
+.confirm-page h1{font-family:'Anton',sans-serif;font-size:clamp(2rem,5vw,3rem);margin-bottom:.6rem}
+.confirm-page .order-num{font-size:1rem;color:var(--gold);letter-spacing:.1em;font-weight:600;margin-bottom:1rem}
+.confirm-page .lead{color:rgba(26,18,8,.65);line-height:1.7;margin-bottom:2.5rem}
+.order-box{background:var(--warm);border-radius:1rem;padding:1.8rem;text-align:left;margin-bottom:2rem}
+.order-box h3{font-family:'Anton',sans-serif;font-size:1.2rem;margin-bottom:1.2rem}
+.ob-item{display:flex;gap:.9rem;padding:.7rem 0;border-bottom:1px solid rgba(26,18,8,.1)}
+.ob-item img{width:50px;height:62px;object-fit:cover;border-radius:.3rem}
+.ob-item .n{font-size:.88rem;font-weight:500}
+.ob-item .s{font-size:.76rem;color:rgba(26,18,8,.55);margin-top:.2rem}
+.ob-item .p{margin-left:auto;font-family:'Anton',sans-serif;font-size:.95rem}
+.ob-row{display:flex;justify-content:space-between;font-size:.88rem;padding:.35rem 0;color:rgba(26,18,8,.7)}
+.ob-total{display:flex;justify-content:space-between;font-family:'Anton',sans-serif;font-size:1.3rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid rgba(26,18,8,.15)}
+.ob-meta{display:flex;gap:2rem;flex-wrap:wrap;margin-top:1.3rem;font-size:.85rem;color:rgba(26,18,8,.7)}
+.ob-meta b{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(26,18,8,.45);margin-bottom:.25rem}
+.confirm-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+@media(max-width:560px){.confirm-actions .btn-primary,.confirm-actions .btn-outline{width:100%}}
+</style>
+</head>
+<body>
+
+<nav id="navbar"></nav>
+
+<main class="confirm-page">
+  <div class="check-wrap">
+    <svg class="check-svg" viewBox="0 0 100 100">
+      <circle class="check-circle" cx="50" cy="50" r="46"/>
+      <path class="check-mark" d="M28 52 L44 68 L73 35"/>
+    </svg>
+  </div>
+  <h1>¡Pedido confirmado!</h1>
+  <div class="order-num" id="orderNum">#MV-XXXXXXX</div>
+  <p class="lead" id="confirmLead">Gracias por tu compra. Estamos preparando tu pedido.</p>
+
+  <div class="order-box" id="orderBox"></div>
+
+  <div class="confirm-actions">
+    <a class="btn-primary" href="cuenta.html"><span>Ver mis pedidos</span></a>
+    <a class="btn-outline" href="tienda.html">Seguir comprando</a>
+  </div>
+</main>
+
+<footer></footer>
+
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/ui.js"></script>
+<script>
+function render() {
+  const order = JSON.parse(localStorage.getItem('modavibe_last_order') || 'null');
+  if (!order) { document.getElementById('orderBox').innerHTML = '<p>No encontramos un pedido reciente.</p>'; return; }
+
+  document.getElementById('orderNum').textContent = order.numero;
+  const envioTxt = { estandar: '3-5 días hábiles', express: '24 horas', pickup: 'Listo para recoger hoy' }[order.metodoEnvio] || '3-5 días';
+  document.getElementById('confirmLead').innerHTML =
+    `Recibirás un email de confirmación en <b>${order.email}</b>. Entrega estimada: <b>${envioTxt}</b>.`;
+
+  document.getElementById('orderBox').innerHTML = `
+    <h3>Resumen del pedido</h3>
+    ${order.items.map(it => `
+      <div class="ob-item">
+        <img src="${it.imagen}" alt="">
+        <div><div class="n">${it.nombre}</div><div class="s">${it.color} · ${it.talla} · x${it.cantidad}</div></div>
+        <div class="p">${formatDOP(it.precio * it.cantidad)}</div>
+      </div>`).join('')}
+    <div style="margin-top:1rem">
+      <div class="ob-row"><span>Subtotal</span><span>${formatDOP(order.subtotal)}</span></div>
+      ${order.descuento ? `<div class="ob-row" style="color:var(--ok)"><span>Descuento</span><span>−${formatDOP(order.descuento)}</span></div>` : ''}
+      <div class="ob-row"><span>Envío</span><span>${order.envio === 0 ? 'GRATIS' : formatDOP(order.envio)}</span></div>
+      <div class="ob-row"><span>ITBIS (18%)</span><span>${formatDOP(order.tax)}</span></div>
+      <div class="ob-total"><span>Total</span><span>${formatDOP(order.total)}</span></div>
+    </div>
+    <div class="ob-meta">
+      <div><b>Envío a</b>${order.direccion}</div>
+      <div><b>Pago</b>${({tarjeta:'Tarjeta',transferencia:'Transferencia',contra:'Contra entrega',paypal:'PayPal'})[order.metodoPago] || order.metodoPago}</div>
+    </div>`;
+}
+UI.init({ active: '', onReady: render });
+</script>
+</body>
+</html>

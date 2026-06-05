@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Búsqueda — MODAVIBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+
+<nav id="navbar"></nav>
+
+<header class="page-banner">
+  <nav class="breadcrumb"><a href="index.html">Inicio</a> / <span>Búsqueda</span></nav>
+  <h1 id="searchTitle">Resultados</h1>
+</header>
+
+<div style="padding:2.5rem 3rem 6rem;max-width:1280px;margin:0 auto">
+  <div class="shop-toolbar">
+    <div class="shop-count" id="searchCount"></div>
+    <div class="toolbar-right">
+      <select class="sort-select" id="sortSelect">
+        <option value="relevante">Más relevantes</option>
+        <option value="precio-asc">Precio: menor a mayor</option>
+        <option value="precio-desc">Precio: mayor a menor</option>
+        <option value="rating">Mejor valorados</option>
+      </select>
+    </div>
+  </div>
+  <div class="shop-grid" id="searchGrid"></div>
+</div>
+
+<footer></footer>
+
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/search.js"></script>
+<script>
+  UI.init({ active: '', onReady: () => initSearchPage() });
+</script>
+</body>
+</html>

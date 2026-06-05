@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrito — MODAVIBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/carrito.css">
+</head>
+<body>
+
+<nav id="navbar"></nav>
+
+<main class="cart-page">
+  <nav class="breadcrumb"><a href="index.html">Inicio</a> / <span>Carrito</span></nav>
+  <h1>Tu carrito</h1>
+  <div id="cartRoot"></div>
+
+  <section class="cart-related" id="cartRelated" style="display:none">
+    <h2>También te puede interesar</h2>
+    <div class="cart-related-grid" id="cartRelatedGrid"></div>
+  </section>
+</main>
+
+<footer></footer>
+
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/ui.js"></script>
+<script>
+function render() {
+  const root = document.getElementById('cartRoot');
+  const items = Cart.getCart();
+
+  if (!items.length) {
+    root.innerHTML = `
+      <div class="cart-empty">
+        <div class="bag">🛍️</div>
+        <h2>Tu carrito está vacío</h2>
+        <p>Explora nuestra colección y encuentra algo que te encante.</p>
+        <a class="btn-primary" href="tienda.html"><span>Explorar tienda</span></a>
+      </div>`;
+    document.getElementById('cartRelated').style.display = 'none';
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="cart-grid">
+      <div class="cart-items" id="cartItems">
+        ${items.map(it => itemHTML(it)).join('')}
+      </div>
+      <aside class="cart-summary" id="summary"></aside>
+    </div>`;
+
+  bindItems();
+  renderSummary();
+  renderRelated(items);
+}
+
+function itemHTML(it) {
+  const p = Store.byId(it.id);
+  const hex = (p?.colores.find(c => c.nombre === it.color) || {}).hex || '#ccc';
+  const lowStock = it.stock < 5 ? `<div class="ci-stock">Solo quedan ${it.stock}</div>` : '';
+  return `
+  <div class="cart-item" data-key="${it.key}">
+    <img src="${it.imagen}" alt="${it.nombre}">
+    <div class="ci-info">
+      <div class="ci-name">${it.nombre}</div>
+      <div class="ci-meta">
+        <span class="dot"><span class="sw" style="background:${hex}"></span>${it.color}</span>
+        <span>Talla: ${it.talla}</span>
+      </div>
+      <div class="ci-price">${formatDOP(it.precio)}</div>
+      ${lowStock}
+    </div>
+    <div class="ci-right">
+      <button class="ci-remove" data-remove="${it.key}" aria-label="Eliminar">✕</button>
+      <div class="ci-qty">
+        <button data-dec="${it.key}">−</button><span>${it.cantidad}</span><button data-inc="${it.key}">+</button>
+      </div>
+      <div class="ci-line-total">${formatDOP(it.precio * it.cantidad)}</div>
+    </div>
+  </div>`;
+}
+
+function bindItems() {
+  UI.qsa('[data-inc]').forEach(b => b.addEventListener('click', () => {
+    const it = find(b.dataset.inc); Cart.updateQuantity(it.id, it.talla, it.color, it.cantidad + 1); render();
+  }));
+  UI.qsa('[data-dec]').forEach(b => b.addEventListener('click', () => {
+    const it = find(b.dataset.dec); Cart.updateQuantity(it.id, it.talla, it.color, it.cantidad - 1); render();
+  }));
+  UI.qsa('[data-remove]').forEach(b => b.addEventListener('click', () => {
+    const it = find(b.dataset.remove);
+    const el = b.closest('.cart-item');
+    el.classList.add('removing');
+    setTimeout(() => { Cart.removeFromCart(it.id, it.talla, it.color); render(); }, 350);
+  }));
+}
+function find(key) { return Cart.getCart().find(i => i.key === key); }
+
+function renderSummary() {
+  const sub = Cart.getCartSubtotal();
+  const disc = Cart.getDiscount();
+  const ship = Cart.getShipping();
+  const tax = Cart.getTax();
+  const total = Cart.getCartTotal();
+  const promo = Cart.getPromo();
+  const falta = FREE_SHIPPING_MIN - (sub - disc);
+
+  document.getElementById('summary').innerHTML = `
+    <h3>Resumen del pedido</h3>
+    <div class="sum-row"><span>Subtotal</span><span>${formatDOP(sub)}</span></div>
+    ${disc ? `<div class="sum-row discount"><span>Descuento ${promo ? '(' + promo.label + ')' : ''}</span><span>−${formatDOP(disc)}</span></div>` : ''}
+    <div class="promo-row">
+      <input id="promoInput" placeholder="Código promocional" value="${promo ? promo.code : ''}">
+      <button id="promoBtn">Aplicar</button>
+    </div>
+    <div class="promo-msg" id="promoMsg"></div>
+    <div class="sum-row"><span>Envío</span><span>${ship === 0 ? '<span class="free">GRATIS</span>' : formatDOP(ship)}</span></div>
+    <div class="sum-row"><span>ITBIS (18%)</span><span>${formatDOP(tax)}</span></div>
+    <div class="sum-divider"></div>
+    <div class="sum-total"><span class="lbl">Total</span><span class="val">${formatDOP(total)}</span></div>
+    <button class="checkout-btn" id="goCheckout">Proceder al pago</button>
+    <a class="continue-link" href="tienda.html">← Seguir comprando</a>
+    ${(ship > 0 && falta > 0) ? `<div class="free-ship-hint">Agrega ${formatDOP(falta)} más para envío GRATIS</div>` : ''}`;
+
+  document.getElementById('promoBtn').addEventListener('click', () => {
+    const code = document.getElementById('promoInput').value;
+    const msg = document.getElementById('promoMsg');
+    if (!code.trim()) { Cart.clearPromo(); render(); return; }
+    const r = Cart.applyPromoCode(code);
+    if (r.ok) { UI.toast(`Código aplicado: ${r.label}`, 'success'); render(); }
+    else { msg.textContent = r.msg; msg.className = 'promo-msg err'; }
+  });
+  document.getElementById('goCheckout').addEventListener('click', () => location.href = 'checkout.html');
+}
+
+function renderRelated(items) {
+  const sec = document.getElementById('cartRelated');
+  const grid = document.getElementById('cartRelatedGrid');
+  const cat = Store.byId(items[0].id)?.categoria;
+  const inCart = new Set(items.map(i => i.id));
+  let rel = Store.byCategory(cat).filter(p => !inCart.has(p.id));
+  if (rel.length < 3) rel = rel.concat(Store.all().filter(p => !inCart.has(p.id) && p.categoria !== cat));
+  rel = rel.slice(0, 3);
+  if (!rel.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  grid.innerHTML = rel.map(p => UI.productCardHTML(p)).join('');
+  UI.bindCardEvents(grid);
+}
+
+document.addEventListener('cart:updated', () => { /* re-render manual tras acciones */ });
+UI.init({ active: '', onReady: render });
+</script>
+</body>
+</html>

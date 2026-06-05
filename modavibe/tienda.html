@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tienda — MODAVIBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+
+<nav id="navbar"></nav>
+
+<!-- BANNER -->
+<header class="page-banner">
+  <nav class="breadcrumb">
+    <a href="index.html">Inicio</a> / <span id="shopCrumb">Tienda</span>
+  </nav>
+  <h1 id="shopTitle">Toda la <em>Tienda</em></h1>
+</header>
+
+<!-- LAYOUT -->
+<div class="shop-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="shop-sidebar" id="shopSidebar">
+    <div class="sidebar-mobile-head">
+      <h3>Filtros</h3>
+      <button class="sidebar-close" id="sidebarClose">×</button>
+    </div>
+
+    <div class="filter-group">
+      <h4>Categoría</h4>
+      <div id="fCats"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Precio</h4>
+      <div class="price-range">
+        <div class="price-vals"><span id="priceLo">RD$0</span><span id="priceHi">RD$15,000</span></div>
+        <div class="range-wrap">
+          <div class="range-track"></div>
+          <div class="range-fill" id="rangeFill"></div>
+          <input type="range" id="rangeMin" min="0" max="15000" step="100" value="0">
+          <input type="range" id="rangeMax" min="0" max="15000" step="100" value="15000">
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Talla</h4>
+      <div class="size-chips" id="fSizes"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Color</h4>
+      <div class="color-chips" id="fColors"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Estado</h4>
+      <label class="filter-check"><input type="checkbox" data-flag="nuevo">Nuevo</label>
+      <label class="filter-check"><input type="checkbox" data-flag="descuento">En oferta</label>
+      <label class="filter-check"><input type="checkbox" data-flag="envioGratis">Envío gratis</label>
+    </div>
+
+    <div class="filter-group">
+      <h4>Rating mínimo</h4>
+      <div class="stars-filter"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+    </div>
+
+    <button class="clear-filters" id="clearFilters">Limpiar filtros</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <div class="shop-toolbar">
+      <div class="shop-count" id="shopCount">Cargando…</div>
+      <div class="toolbar-right">
+        <button class="filter-mobile-btn" id="filterMobileBtn">Filtrar</button>
+        <select class="sort-select" id="sortSelect">
+          <option value="relevante">Más relevantes</option>
+          <option value="precio-asc">Precio: menor a mayor</option>
+          <option value="precio-desc">Precio: mayor a menor</option>
+          <option value="nuevos">Más nuevos</option>
+          <option value="rating">Mejor valorados</option>
+        </select>
+        <div class="view-toggle">
+          <button id="viewGrid" class="on" aria-label="Vista grilla">▦</button>
+          <button id="viewList" aria-label="Vista lista">☰</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="shop-grid" id="shopGrid"></div>
+
+    <div class="load-more-wrap">
+      <button class="btn-outline" id="loadMore" style="display:none">Ver más productos</button>
+    </div>
+  </main>
+</div>
+
+<footer></footer>
+
+<script src="js/store.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/filters.js"></script>
+<script>
+  UI.init({ active: 'tienda', onReady: () => initShop() });
+</script>
+</body>
+</html>
