@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Prueba de conexión</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 2rem;
+        background: #1a1208;
+        color: #f5efe0;
+      }
+      h1 {
+        color: #c9973a;
+      }
+      .producto {
+        background: #2a1e10;
+        padding: 1rem;
+        margin: 0.5rem 0;
+        border-radius: 8px;
+      }
+      .precio {
+        color: #c9973a;
+        font-weight: bold;
+      }
+      .error {
+        color: #ff6b6b;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Prueba: productos desde el backend</h1>
+    <div id="estado">Conectando con el servidor...</div>
+    <div id="lista"></div>
+
+    <script>
+      // Esta función pide los productos al backend
+      async function cargarProductos() {
+        const estado = document.getElementById("estado");
+        const lista = document.getElementById("lista");
+
+        try {
+          // fetch = "ve a buscar". Le pedimos los datos al servidor.
+          const respuesta = await fetch("http://localhost:3000/api/productos");
+          const datos = await respuesta.json();
+
+          estado.textContent = `✓ Conectado. ${datos.total} productos recibidos desde Supabase:`;
+
+          // Mostrar cada producto
+          datos.productos.forEach((p) => {
+            const div = document.createElement("div");
+            div.className = "producto";
+            div.innerHTML = `
+            <strong>${p.id}</strong> — ${p.nombre}
+            <span class="precio">RD$${p.precio}</span>
+            <br><small>Categoría: ${p.categoria} | Stock: ${p.stock}</small>
+          `;
+            lista.appendChild(div);
+          });
+        } catch (error) {
+          estado.className = "error";
+          estado.textContent =
+            "✗ Error: no se pudo conectar al servidor. ¿Está corriendo node server.js?";
+          console.error(error);
+        }
+      }
+
+      cargarProductos();
+    </script>
+  </body>
+</html>
